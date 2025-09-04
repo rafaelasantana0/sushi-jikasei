@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jikaseii Sushi — Experiência Autêntica</title>
+
+  <!-- Tipos moderninhos -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --red:#ff1f1f;           /* vermelho neon */
+      --red-soft:#850112;
+      --dark:#0a0a0a;          /* preto profundo */
+      --line:#2a2a2a;          /* linhas sutis */
+      --text:#f2f2f2;
+      --muted:#bfbfbf;
+      --glass: rgba(255,255,255,.06);
+      --blur: blur(10px);
+      --radius:22px;
+      --shadow: 0 10px 30px rgba(0,0,0,.55);
+      --glow: 0 0 14px var(--red), 0 0 28px rgba(255,31,61,.35);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 1200px at 10% -10%, #272626 0%, #141212 40%, #222020 100%);
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+
+    /* ===== Background animado (canvas) ===== */
+    #bgCanvas{
+      position:fixed; inset:0; width:100%; height:100%;
+      z-index:-2;
+      filter:saturate(120%);
+    }
+    /* leve textura em ondas japonesas (seigaiha) animada */
+    .pattern{
+      position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background:
+        radial-gradient(circle at 25px 25px, rgba(255,255,255,.04) 3px, transparent 4px) 0 0/50px 50px,
+        radial-gradient(circle at 0 0, rgba(255,255,255,.03) 2px, transparent 3px) 25px 25px/50px 50px;
+      animation: drift 20s linear infinite;
+      opacity:.35;
+    }
+    @keyframes drift{
+      from{background-position:0 0, 25px 25px}
+      to{background-position:500px 500px, 525px 525px}
+    }
+
+    /* ===== Navbar ===== */
+    .nav{
+      position:fixed; top:0; left:0; right:0; z-index:50;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 24px;
+      backdrop-filter: blur(14px);
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text);
+      font-weight:700; letter-spacing:.8px;
+    }
+    .brand img{ width:110px; height:110px; object-fit:cover; border-radius:5%; }
+    .links{ display:flex; gap:5px; align-items:center; }
+    .links a{
+      color:var(--muted); text-decoration:none; font-weight:500; font-size:.95rem;
+      padding:8px 10px; border-radius:10px; transition:.2s;
+    }
+    .links a:hover{ color:var(--text); background:rgba(255,255,255,.06) }
+    .cta{
+      appearance:none; border:none; cursor:pointer;
+      padding:10px 18px; border-radius:999px; font-weight:700;
+      background:linear-gradient(135deg,var(--red),#ff0202);
+      color:#fff; box-shadow: var(--glow);
+      transition:.2s transform;
+      text-decoration:none;
+    }
+    .cta:hover{ transform: translateY(-2px) }
+
+    /* ===== HERO ===== */
+    .hero{
+      position:relative; height:100vh; display:grid; place-items:center; padding:0 24px;
+      isolation:isolate;
+    }
+    .hero::before{
+      content:""; position:absolute; inset:0; z-index:-1;
+      background: url('img/hero.jpg') center/cover no-repeat;
+      transform: scale(1.08);
+      animation: kenburns 16s ease-in-out infinite alternate;
+      filter: brightness(.75) contrast(1.05) saturate(110%);
+    }
+    @keyframes kenburns{
+      from{ transform: scale(1.08) translateY(0) }
+      to  { transform: scale(1.18) translateY(-2%) }
+    }
+    .hero-overlay{
+      position:absolute; inset:0; z-index:0;
+      background: radial-gradient(60% 60% at 50% 50%, rgba(255,31,61,.18) 0%, transparent 50%) , linear-gradient(to bottom, rgba(24, 22, 22, 0.3), rgba(20, 20, 20, 0.85) 70%);
+      pointer-events:none;
+    }
+    .hero-inner{
+      max-width: 1080px; text-align:center;
+      display:flex; flex-direction:column; align-items:center; gap:22px;
+    }
+    .title{
+      font-family:'Oswald', sans-serif;
+      font-weight:600; letter-spacing:2px; text-transform:uppercase;
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+    }
+    .title .accent{
+      color:var(--red);
+    }
+    .subtitle{ font-size: clamp(1rem, 2.2vw, 1.3rem); color:#e8e8e8; opacity:.95 }
+    .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-top:6px }
+    .btn{
+      text-decoration:none; border:1px solid transparent; border-radius:999px; padding:12px 20px;
+      font-weight:700; letter-spacing:.4px; transition:.25s; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-primary{ background:linear-gradient(135deg,var(--red),var(--red-soft)); color:#fff; box-shadow: var(--glow) }
+    .btn-primary:hover{ transform:translateY(-2px) }
+    .btn-ghost{ border-color:#333; background:rgba(255,255,255,.06); color:#fff }
+    .btn-ghost:hover{ border-color:#444; background:rgba(255,255,255,.1) }
+
+    /* ===== Sections / Cards ===== */
+    .section{ padding:84px 24px; }
+    .container{ max-width:1180px; margin:0 auto; }
+
+    .glass{
+      background: var(--glass);
+      backdrop-filter: var(--blur);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    .stack{ display:grid; gap:26px }
+
+    /* História */
+    .history{ display:grid; gap:26px; grid-template-columns: 1.1fr 1fr; align-items:stretch }
+    .history img{ width:100%; height:100%; object-fit:cover; filter: saturate(110%); }
+    .history .copy{ padding:28px 28px 34px 28px }
+    .eyebrow{ color:var(--red); font-weight:700; letter-spacing:.2em; text-transform:uppercase; font-size:.82rem }
+    h2.section-title{ font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin:6px 0 10px 0; font-weight:700 }
+    .lead{ color:#d8d8d8; line-height:1.7; font-size:1.05rem }
+    .divider{ height:1px; background: linear-gradient(90deg, transparent, #2a2a2a, transparent); margin:18px 0 }
+
+    /* Carrossel */
+    .carousel{
+      position:relative; border-radius: var(--radius);
+      overflow:hidden; box-shadow: var(--shadow); border:1px solid #1f1f1f;
+    }
+    .slides{ position:relative; height:min(65vh,680px); background:#0d0d0d }
+    .slide{
+      position:absolute; inset:0; opacity:0; transition:opacity .8s ease; will-change:opacity;
+      display:grid; place-items:center;
+    }
+    .slide.active{ opacity:1 }
+    .slide img{
+      width:100%; height:100%; object-fit:cover; filter: brightness(.95) contrast(1.05);
+    }
+    .nav-arrows button{
+      position:absolute; top:50%; transform:translateY(-50%); z-index:5;
+      width:48px; height:48px; border-radius:50%; border:1px solid #2f2f2f;
+      background: rgba(0,0,0,.55); color:#fff; cursor:pointer;
+      display:grid; place-items:center; font-size:22px;
+      transition:.2s; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+    .nav-arrows button:hover{ background: linear-gradient(135deg,var(--red),var(--red-soft)); box-shadow: var(--glow) }
+    .nav-arrows .prev{ left:14px } .nav-arrows .next{ right:14px }
+
+    .dots{ display:flex; justify-content:center; gap:8px; padding:16px; background:#0e0e0e; border-top:1px solid #1f1f1f }
+    .dot{
+      width:12px; height:12px; border-radius:50%; background:#4b4b4b; cursor:pointer; transition:.25s;
+      box-shadow: inset 0 0 0 2px #2a2a2a;
+    }
+    .dot.active{ background:var(--red); box-shadow: var(--glow) }
+
+    /* Contato */
+    .contact-grid{
+      display:grid; gap:26px; grid-template-columns: repeat(3, 1fr);
+    }
+    .contact-card{ padding:22px; text-align:left; border:1px solid #1f1f1f }
+    .contact-card h3{ font-size:1.05rem; color:#fff; margin-bottom:6px }
+    .contact-card p{ color:#cfcfcf; font-size:.98rem; line-height:1.6 }
+
+    .action-row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:14px }
+    .btn-outline{
+      border:1px solid #2f2f2f; background:transparent; color:#fff;
+      padding:10px 16px; border-radius:999px; text-decoration:none; transition:.25s;
+    }
+    .btn-outline:hover{ border-color:#444; background:#181818 }
+
+    .wa{ background:#25D366; color:#111; box-shadow: 0 0 14px rgba(37,211,102,.6) }
+    .wa:hover{ filter:brightness(1.05) }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(14px); transition: .7s ease }
+    .reveal.show{ opacity:1; transform:none }
+
+    .title {
+  position: relative;
+  display: inline-block;
+  z-index: 1; /* fica acima da overlay */
+}
+
+.title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* 🔧 Otimizações gerais de performance */
+body, button, input, h1, h2, h3, h4, h5, h6 {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+  <!-- OTIMIZAÇÃO GERAL -->
+  <style>
+    /* Garante que as bolinhas usem GPU (mais leve) */
+    .bolinha {
+      will-change: transform, opacity;
+    }
+
+    /* Suaviza a animação para gastar menos recurso */
+    @media (prefers-reduced-motion: reduce) {
+      .bolinha {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    // Pausa animações quando a aba não estiver visível
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        document.querySelectorAll(".bolinha").forEach(b => {
+          b.style.animationPlayState = "paused";
+        });
+      } else {
+        document.querySelectorAll(".bolinha").forEach(b => {
+          b.style.animationPlayState = "running";
+        });
+      }
+    });
+  </script>
+</body>
+
+
+    /* Responsivo */
+    @media (max-width: 980px){
+      .history{ grid-template-columns: 1fr }
+      .contact-grid{ grid-template-columns: 1fr; }
+      .slides{ height: 56vw; max-height: 70vh }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo Animado -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="pattern"></div>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="brand" href="#">
+      <img src="img/logo.png" alt="Logo Jikaseii">
+    </a>
+    <div class="links">
+      <a href="#contato">Contato</a>
+      <a class="cta" href="https://jikaseicardapio.menudino.com/?fbclid=PAZXh0bgNhZW0CMTEAAafG3beHgKMXpXXvnGQOJOnwgWGuyqBanqzj-D9_nSFpoviB0eW6mXM_SBJe6w_aem_EEHcbW258ZOmbP0TOXSdKw" target="_blank" rel="noopener">Comprar</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" aria-label="Hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-inner reveal">
+      <h1 class="title"><span class="accent">Jikasei</span> Sushi 🍣</h1>
+      <p class="subtitle">A verdadeira essência da culinária japonesa, com ingredientes frescos e técnica artesanal.
+                          Atendemos nas cidades de: 📍Cássia-MG / Ibiraci-MG / Pratápolis-MG / Itaú de Minas-MG / Capetinga-MG
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://jikaseicardapio.menudino.com/?fbclid=PAZXh0bgNhZW0CMTEAAafG3beHgKMXpXXvnGQOJOnwgWGuyqBanqzj-D9_nSFpoviB0eW6mXM_SBJe6w_aem_EEHcbW258ZOmbP0TOXSdKw" target="_blank" rel="noopener">Acessar Cardápio</a>
+        <a class="btn btn-ghost" href="#galeria">Ver Galeria</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HISTÓRIA -->
+  <section id="historia" class="section">
+    <div class="container">
+      <div class="history glass reveal">
+        <div class="copy">
+          <span class="eyebrow">Nossa História</span>
+          <h2 class="section-title">Tradição, Técnica e Respeito ao Sabor</h2>
+          <p class="lead">
+            No Jikasei Sushi, cada corte e cada grão de arroz são tratados com precisão.
+            Honramos a tradição japonesa enquanto exploramos combinações que valorizam a frescura e a textura dos ingredientes.
+            Uma experiência contemporânea com alma clássica.
+            ** Trabalhamos apenas com Salmão Fresco do Chile.
+          </p>
+          <div class="divider"></div>
+          <p class="lead" style="opacity:.9">
+            Selecione seu combinado favorito e sinta a diferença de um trabalho feito à mão, no tempo certo, com carinho em cada detalhe.
+          </p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="https://jikaseicardapio.menudino.com/?fbclid=PAZXh0bgNhZW0CMTEAAafG3beHgKMXpXXvnGQOJOnwgWGuyqBanqzj-D9_nSFpoviB0eW6mXM_SBJe6w_aem_EEHcbW258ZOmbP0TOXSdKw" target="_blank" rel="noopener">Nossos combos</a>
+            <a class="btn btn-outline" href="https://www.instagram.com/jikaseii/" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+        <img src="img/img 6.png" alt="Combinado de sushi Jikaseii">
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA / CARROSSEL -->
+  <section id="galeria" class="section">
+    <div class="container">
+      <span class="eyebrow">Galeria</span>
+      <h2 class="section-title" style="margin-bottom:18px">Nossos Clássicos & Especiais</h2>
+
+      <div class="carousel glass reveal" aria-label="Galeria de pratos">
+        <div class="slides">
+          <!-- troque as imagens abaixo -->
+          <figure class="slide"><img src="img/img 1.png" alt="Prato 2"></figure>
+          <figure class="slide"><img src="img/img 3.png" alt="Prato 3"></figure>
+          <figure class="slide"><img src="img/img 8.png" alt="Prato 3"></figure>
+          <figure class="slide"><img src="img/img 4.png" alt="Prato 4"></figure>
+          <figure class="slide"><img src="img/img 5.png" alt="Prato 5"></figure>
+          <figure class="slide"><img src="img/img 7.png" alt="Prato 6"></figure>
+        </div>
+
+        <div class="nav-arrows">
+          <button class="prev" aria-label="Anterior">❮</button>
+          <button class="next" aria-label="Próximo">❯</button>
+        </div>
+
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+
+      <div class="action-row" style="justify-content:center; margin-top:12px">
+        <a class="btn btn-primary" href="https://jikaseicardapio.menudino.com/?fbclid=PAZXh0bgNhZW0CMTEAAafG3beHgKMXpXXvnGQOJOnwgWGuyqBanqzj-D9_nSFpoviB0eW6mXM_SBJe6w_aem_EEHcbW258ZOmbP0TOXSdKw" target="_blank" rel="noopener">Fazer Pedido</a>
+        <a class="btn wa" href="https://api.whatsapp.com/message/A3VJUKKNWMJXE1?autoload=1&app_absent=0" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+    <!-- DIFERENCIAIS -->
+  <section id="diferenciais" class="section">
+    <div class="container reveal glass" style="padding:34px">
+      <span class="eyebrow">Por que escolher o Jikasei?</span>
+      <h2 class="section-title">Nossos Diferenciais 🍤</h2>
+      <ul style="list-style:none; padding:0; margin-top:18px; display:grid; gap:12px; font-size:1.05rem; line-height:1.6">
+        <li>🐟 Trabalhamos somente com <strong>Salmão Fresco do Chile</strong></li>
+        <li>🚚 <strong>Delivery rápido</strong> com embalagens premium</li>
+        <li>👨‍🍳 Técnica artesanal japonesa em cada detalhe</li>
+        <li>🍱 Combos variados para todos os gostos</li>
+        <li>💳 Preço justo !</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container reveal glass" style="padding:34px">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="section-title">Perguntas Frequentes ❓</h2>
+      <div style="display:grid; gap:18px; margin-top:20px">
+        <div>
+          <h3 style="font-size:1.1rem; color:var(--red)">⏱️ Qual o tempo médio de entrega?</h3>
+          <p class="lead" style="font-size:1rem; opacity:.9">Entre 30 e 80 minutos, dependendo da sua localização.</p>
+        </div>
+        <div>
+          <h3 style="font-size:1.1rem; color:var(--red)">💳 Quais formas de pagamento aceitam?</h3>
+          <p class="lead" style="font-size:1rem; opacity:.9">Pix, cartão de crédito/débito e dinheiro na entrega.</p>
+        </div>
+        <div>
+          <h3 style="font-size:1.1rem; color:var(--red)">🥗 Vocês têm opções vegetarianas?</h3>
+          <p class="lead" style="font-size:1rem; opacity:.9">Sim! Temos combinados com legumes frescos e rolls especiais sem peixe.</p>
+        </div>
+        <div>
+      </div>
+    </div>
+  </section>
+
+    <!-- DEPOIMENTOS -->
+  <section id="depoimentos" class="section">
+    <div class="container reveal glass" style="padding:34px">
+      <span class="eyebrow">O que nossos clientes dizem</span>
+      <h2 class="section-title">Depoimentos ⭐⭐⭐⭐⭐</h2>
+      <div style="display:grid; gap:24px; margin-top:24px">
+        
+        <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px">
+          <p style="font-size:1rem; line-height:1.6">“Simplesmente o melhor sushi da região! Difícil Cássia ter sushi assim, peixe super fresco e entrega rápida. Virou meu favorito.”</p>
+          <p style="margin-top:10px; font-weight:bold; color:var(--red)">— Juliana M.</p>
+        </div>
+        
+        <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px">
+          <p style="font-size:1rem; line-height:1.6">“Chegou muito bem embalado, tudo com qualidade e sabor incrível. Recomendo demaisss!”</p>
+          <p style="margin-top:10px; font-weight:bold; color:var(--red)">— Carlos H.</p>
+        </div>
+        
+        <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px">
+          <p style="font-size:1rem; line-height:1.6">“Atendimento top e sushi impecável. Dá pra sentir o cuidado em cada detalhe, fora o cheiro do salmão fresquinho e qualidade haha”</p>
+          <p style="margin-top:10px; font-weight:bold; color:var(--red)">— Fernanda R.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- CONTATO -->
+  <section id="contato" class="section">
+    <div class="container">
+      <div class="stack contact-grid">
+        <div class="glass contact-card reveal">
+          <h3>Endereços</h3>
+          <p>📍Cássia-MG / Ibiraci-MG / Pratápolis-MG / Itaú de Minas-MG / Capetinga-MG</p>
+          <div class="action-row">
+            <a class="btn-outline" href="https://maps.google.com/?q=Rua%20Exemplo%20123" target="_blank" rel="noopener">Abrir no Maps</a>
+          </div>
+        </div>
+        <div class="glass contact-card reveal">
+          <h3>Horários</h3>
+          <p>Qui a Seg • 19h às 23h<br>Delivery - Entregamos com carinho na sua casa !</p>
+        </div>
+        <div class="glass contact-card reveal">
+          <h3>Contato</h3>
+          <p>Telefone: (35) 97618672<br>E-mail: contato@jikaseii.com</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="section" style="padding-top:30px">
+    <div class="container" style="text-align:center">
+      <div style="height:1px;background:linear-gradient(90deg,transparent,#2a2a2a,transparent);margin-bottom:22px"></div>
+      <p style="color:#c9c9c9">Siga <a href="https://www.instagram.com/jikaseii/" target="_blank" rel="noopener" style="color:var(--red);text-decoration:none"> @jikaseii </a> para novidades e promoções.</p>
+      <p style="color:#8a8a8a;margin-top:8px">© 2025 Jikasei Sushi — Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ===== Fundo animado (partículas + pétalas) ===== */
+    (function(){
+      const c = document.getElementById('bgCanvas');
+      const ctx = c.getContext('2d');
+      let W, H, particles, petals;
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize(){
+        W = c.width = Math.floor(innerWidth * DPR);
+        H = c.height = Math.floor(innerHeight * DPR);
+        c.style.width = innerWidth + 'px';
+        c.style.height = innerHeight + 'px';
+      }
+      resize(); addEventListener('resize', resize);
+
+      function rand(a,b){ return Math.random()*(b-a)+a }
+
+      function init(){
+        particles = Array.from({length: 70}, () => ({
+          x: rand(0, W), y: rand(0, H),
+          vx: rand(-0.15, 0.15), vy: rand(-0.25, -0.05),
+          r: rand(1.2, 2.2), a: rand(.35, .8)
+        }));
+        petals = Array.from({length: 20}, () => ({
+          x: rand(0, W), y: rand(-H, 0),
+          vy: rand(.12, .35), vx: rand(-.15, .15),
+          s: rand(6, 12), rot: rand(0, Math.PI*2), vr: rand(-.01, .01), a: rand(.35,.7)
+        }));
+      }
+      init();
+
+      function tick(){
+        ctx.clearRect(0,0,W,H);
+
+        // Partículas (glow neon)
+        ctx.globalCompositeOperation = 'lighter';
+        particles.forEach(p=>{
+          p.x += p.vx; p.y += p.vy;
+          if(p.y < -10) { p.y = H + 10; p.x = rand(0,W) }
+          if(p.x < -10) p.x = W+10; if(p.x > W+10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r*DPR, 0, Math.PI*2);
+          ctx.shadowColor = 'rgba(255,31,61,.9)';
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = 'rgba(255,31,61,'+p.a+')';
+          ctx.fill();
+        });
+
+        // Pétalas discretas
+        ctx.globalCompositeOperation = 'source-over';
+        petals.forEach(f=>{
+          f.y += f.vy*DPR; f.x += f.vx*DPR; f.rot += f.vr;
+          if(f.y > H+20){ f.y = -20; f.x = rand(0,W) }
+
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          const w = f.s*DPR, h = (f.s*1.6)*DPR;
+          const grd = ctx.createLinearGradient(-w, -h, w, h);
+          grd.addColorStop(0,'rgba(255,31,61,'+f.a+')');
+          grd.addColorStop(1,'rgba(255,100,120,'+(f.a*.6)+')');
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.moveTo(0,-h/2);
+          ctx.bezierCurveTo(w/2,-h/4,  w/2,h/4,  0,h/2);
+          ctx.bezierCurveTo(-w/2,h/4, -w/2,-h/4, 0,-h/2);
+          ctx.shadowColor='rgba(255,31,61,.5)';
+          ctx.shadowBlur=10;
+          ctx.fill();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    /* ===== Reveal on scroll ===== */
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show') })
+    }, {threshold:.14});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    /* ===== Carrossel ===== */
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsWrap = document.querySelector('.dots');
+      const prev = document.querySelector('.prev');
+      const next = document.querySelector('.next');
+      let idx = 0, timer;
+
+      // cria bolinhas conforme nº de slides
+      slides.forEach((_,i)=>{
+        const d = document.createElement('span');
+        d.className = 'dot' + (i===0?' active':'');
+        d.addEventListener('click', ()=>go(i));
+        dotsWrap.appendChild(d);
+      });
+      const dots = Array.from(dotsWrap.children);
+
+      function show(i){
+        slides.forEach((s,k)=> s.classList.toggle('active', k===i));
+        dots.forEach((d,k)=> d.classList.toggle('active', k===i));
+      }
+      function go(i){ idx = (i+slides.length)%slides.length; show(idx); restart() }
+      function nextSlide(){ go(idx+1) }
+      function prevSlide(){ go(idx-1) }
+
+      function restart(){
+        clearInterval(timer);
+        timer = setInterval(nextSlide, 5500);
+      }
+
+      next.addEventListener('click', nextSlide);
+      prev.addEventListener('click', prevSlide);
+      restart();
+
+      // swipe em mobile
+      let sx=0;
+      document.querySelector('.slides').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+      document.querySelector('.slides').addEventListener('touchend',e=>{
+        const dx = e.changedTouches[0].clientX - sx;
+        if(Math.abs(dx)>50) (dx<0?nextSlide:prevSlide)();
+      },{passive:true});
+    })();
+  </script>
+</body>
+</html>
